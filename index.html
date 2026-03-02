@@ -221,7 +221,7 @@
             gap: 12px;
             margin: 15px 0;
             padding: 15px;
-            background: var(--color-bg);
+           	background: var(--color-bg);
             border-radius: 8px;
         }
 
@@ -384,12 +384,8 @@
         }
 
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-            to {
-                opacity: 1;
-            }
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         @keyframes slideUp {
@@ -452,56 +448,6 @@
                     <label>食材名称 *</label>
                     <select id="foodName" required>
                         <option value="">-- 请先选择食材类型 --</option>
-                        <optgroup label="🍗 肉类" data-type="meat">
-                            <option value="鸡翅" data-type="meat">鸡翅</option>
-                            <option value="鸡腿" data-type="meat">鸡腿</option>
-                            <option value="鸡块" data-type="meat">鸡块</option>
-                            <option value="鸡米花" data-type="meat">鸡米花</option>
-                            <option value="五花肉" data-type="meat">五花肉</option>
-                            <option value="培根" data-type="meat">培根</option>
-                            <option value="香肠" data-type="meat">香肠</option>
-                            <option value="牛排" data-type="meat">牛排</option>
-                            <option value="羊排" data-type="meat">羊排</option>
-                            <option value="猪排" data-type="meat">猪排</option>
-                        </optgroup>
-                        <optgroup label="🍤 海鲜" data-type="seafood">
-                            <option value="虾" data-type="seafood">虾</option>
-                            <option value="鱼" data-type="seafood">鱼</option>
-                            <option value="鱿鱼" data-type="seafood">鱿鱼</option>
-                            <option value="扇贝" data-type="seafood">扇贝</option>
-                        </optgroup>
-                        <optgroup label="🥔 蔬菜" data-type="vegetable">
-                            <option value="薯条" data-type="vegetable">薯条</option>
-                            <option value="红薯" data-type="vegetable">红薯</option>
-                            <option value="土豆" data-type="vegetable">土豆</option>
-                            <option value="南瓜" data-type="vegetable">南瓜</option>
-                            <option value="玉米" data-type="vegetable">玉米</option>
-                            <option value="茄子" data-type="vegetable">茄子</option>
-                            <option value="蘑菇" data-type="vegetable">蘑菇</option>
-                            <option value="西兰花" data-type="vegetable">西兰花</option>
-                            <option value="秋葵" data-type="vegetable">秋葵</option>
-                        </optgroup>
-                        <optgroup label="🍪 速冻/半成品" data-type="frozen">
-                            <option value="鸡米花" data-type="frozen">鸡米花</option>
-                            <option value="鸡柳" data-type="frozen">鸡柳</option>
-                            <option value="春卷" data-type="frozen">春卷</option>
-                            <option value="手抓饼" data-type="frozen">手抓饼</option>
-                            <option value="蛋挞" data-type="frozen">蛋挞</option>
-                            <option value="饺子" data-type="frozen">饺子</option>
-                            <option value="比萨" data-type="frozen">比萨</option>
-                        </optgroup>
-                        <optgroup label="🍞 烘焙" data-type="baking">
-                            <option value="面包" data-type="baking">面包</option>
-                            <option value="吐司" data-type="baking">吐司</option>
-                            <option value="曲奇" data-type="baking">曲奇</option>
-                            <option value="蛋糕" data-type="baking">蛋糕</option>
-                        </optgroup>
-                        <optgroup label="🥜 其他" data-type="other">
-                            <option value="坚果" data-type="other">坚果</option>
-                            <option value="豆腐" data-type="other">豆腐</option>
-                            <option value="年糕" data-type="other">年糕</option>
-                            <option value="其他" data-type="other">其他</option>
-                        </optgroup>
                     </select>
                 </div>
 
@@ -681,36 +627,34 @@
             other: ['坚果', '豆腐', '年糕', '其他']
         };
 
-        // 更新食材名称选项
+        // 更新食材名称选项（按类型重建下拉列表）
         function updateFoodOptions() {
             const typeSelect = document.getElementById('foodType');
             const nameSelect = document.getElementById('foodName');
             const selectedType = typeSelect.value;
 
-            const allOptions = nameSelect.querySelectorAll('option[data-type]');
-            const allOptgroups = nameSelect.querySelectorAll('optgroup');
+            // 清空原有选项
+            nameSelect.innerHTML = '';
 
             if (!selectedType) {
-                allOptions.forEach(opt => opt.style.display = 'none');
-                allOptgroups.forEach(grp => grp.style.display = 'none');
-                nameSelect.value = '';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = '-- 请先选择食材类型 --';
+                nameSelect.appendChild(placeholder);
                 return;
             }
 
-            allOptgroups.forEach(grp => {
-                if (grp.getAttribute('data-type') === selectedType) {
-                    grp.style.display = 'block';
-                } else {
-                    grp.style.display = 'none';
-                }
-            });
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = '-- 请选择食材名称 --';
+            nameSelect.appendChild(placeholder);
 
-            allOptions.forEach(opt => {
-                if (opt.getAttribute('data-type') === selectedType) {
-                    opt.style.display = 'block';
-                } else {
-                    opt.style.display = 'none';
-                }
+            const options = foodOptions[selectedType] || [];
+            options.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                nameSelect.appendChild(opt);
             });
 
             nameSelect.value = '';
@@ -997,6 +941,7 @@
 
         // 初始化
         displayRecipes();
+        updateFoodOptions();
     </script>
 </body>
 </html>
